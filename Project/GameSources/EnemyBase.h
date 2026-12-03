@@ -21,8 +21,6 @@ namespace basecross
 		// 待機時間
 		float m_InitialStandTime;
 		bool m_isStand;
-		// ランダムに徘徊させる変数
-		float m_RandRotation;
 		// 初期値のポジションを格納するための変数
 		Vec3 m_InitialPosition;
 		Vec3 m_TargetPosition;
@@ -42,19 +40,6 @@ namespace basecross
 		// 壁に触れたかどうか
 		bool m_isHitWall;
 
-		float m_ExpectRange;
-
-		enum Point
-		{
-			Point0,
-			Point1,
-			Point2,
-			Point3,
-
-			Number
-		}
-		m_NumPoint;
-
 		enum ENUM_RANDOMROT
 		{
 			RandomRotL,
@@ -66,15 +51,10 @@ namespace basecross
 	protected:
 		bool m_Detection;
 
-		float m_LaunchofDirtCoolDown;
-		float m_InitCoolDown;
-
 		bool m_isRotated;
 
 		float m_rotationSpeed;
 		float m_rotY;
-
-		float m_startRotY = 0.0f;
 
 		// 左が行けるか
 		bool m_canGoLeft;
@@ -94,10 +74,6 @@ namespace basecross
 		float m_avoidTimer;
 		float m_InitavoidTimer;
 
-		Vec3 m_targetVec;
-
-		Vec3 m_closePlayerPos = Vec3();
-
 		vector<Vec3> m_PointPositions;
 
 		float m_stuckTimer;
@@ -114,15 +90,9 @@ namespace basecross
 		virtual void OnCreate() override;
 		virtual void OnUpdate() override;
 
-		// 敵のAI
-		// 指定した場所に移動する
-		void PointMove(const shared_ptr<GameObject>& gameObject, float speed);
-		void PointPosition(int number, const Vec3& pos);
-
 		void DetectionRange(const shared_ptr<GameObject>& gameObject); // 索敵範囲
 		void MazeWandering(const shared_ptr<GameObject>& gameObject); // 徘徊AI
 		void Tracking(const shared_ptr<GameObject>& gameObject); // 追跡AI
-		//void EstimatedPlayerLocation(const shared_ptr<GameObject>& gameObject); // 推定プレイヤー位置に移動する
 
 		// ヘルパー関数
 		// angleは度数法で書いてください
@@ -132,44 +102,19 @@ namespace basecross
 		void Stun();
 
 		// ゲッターセッター関数
-		const bool GetDetection()
+		bool GetDetection() const
 		{
 			return m_Detection;
 		}
 
-		void SetDetection(bool detection)
-		{
-			m_Detection = detection;
-		}
-
-		const bool GetRotation()
-		{
-			return m_isRotated;
-		}
-
-		const bool GetAvoiding()
-		{
-			return m_isAvoiding;
-		}
-
-		const bool GetIsHitWall()
-		{
-			return m_isHitWall;
-		}
-
-		const float GetStunTime()
+		float GetStunTime() const
 		{
 			return m_StunTime;
 		}
 
-		const float GetContatofBubble()
+		float GetContatofBubble() const
 		{
 			return m_isContactofBubble;
-		}
-
-		void SetStuckTime(float stuckTimer)
-		{
-			m_stuckTimer = stuckTimer;
 		}
 
 		void SetIsContactOfBubbleetStun(bool Contact)
@@ -192,11 +137,9 @@ namespace basecross
 			m_canGoLeft = scgl;
 		}
 
-		void SetPointPosition(const Vec3& pos1,const Vec3& pos2,const Vec3& pos3)
+		void SetDetection(bool detection)
 		{
-			PointPosition(1, pos1);
-			PointPosition(2, pos2);
-			PointPosition(3, pos3);
+			m_Detection = detection;
 		}
 	};
 }

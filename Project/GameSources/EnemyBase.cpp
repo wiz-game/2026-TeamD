@@ -7,14 +7,12 @@ namespace basecross
     EnemyBase::EnemyBase(const shared_ptr<Stage>& stage, const STRUCT_ObjectParam& objectParam) :
         GameObject(stage, objectParam),
         m_InitialWanderingTime(0.0f),
-        m_RandRotation(0.0f),
         m_isWandering(false),
         m_InitialStandTime(0.0f),
         m_isStand(true),
         m_TargetPosition(),
         m_isFirstTime(true),
         m_Detection(true),
-        m_InitCoolDown(3.0f),
         m_isRotated(false),
         m_rotationSpeed(2.0f),
         m_rotY(0.0f),
@@ -24,7 +22,6 @@ namespace basecross
         m_targetRotY(0.0f),
         m_rayRange(1.6f),
         m_rayDistanceRange(2.4f),
-        m_ExpectRange(3.0f),
 
         // 移動速度
         m_Speed(2.5),
@@ -36,8 +33,6 @@ namespace basecross
         m_isAvoiding(false),
         m_avoidTimer(0.0f),
         m_InitavoidTimer(0.5f),
-
-        m_targetVec(),
 
         // 壁に触れたかどうか
         m_isHitWall(false),
@@ -163,14 +158,14 @@ namespace basecross
     // 追跡AI
     void EnemyBase::Tracking(const shared_ptr<GameObject>& gameObject)
     {
-        auto stage = App::GetApp()->GetScene<Scene>()->GetActiveStage();
+        auto stage = App::GetApp()->GetScene<Scene>()->GetActiveStage(false);
         if (stage == nullptr)
         {
             return;
         }
 
         // ステージ情報を取得する
-        auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player");
+        auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player",false);
         if (player == nullptr)
         {
             return;
@@ -467,121 +462,6 @@ namespace basecross
         transComp->SetRotation(rot_X, m_rotY, rot_Z);
     }
 
-    // 順番に動く
-    void EnemyBase::PointMove(const shared_ptr<GameObject>& gameObject, float speed)
-    {
-        // そのゲームオブジェクトの情報を取得する
-        auto transComp = gameObject->GetComponent<Transform>();
-        auto transPos = transComp->GetPosition();
-        auto transRot = transComp->GetRotation();
-
-        // 時間（乱数）
-        float randTime = (float)(rand() % 3 + 1);
-        float randRotation = (float)(rand() % 361);
-
-        // ゼロ
-        const float ZERO_TIME = 0.0f;
-
-        // タイマースピード
-        float timerSpeed = 1.0f;
-
-        // 移動距離
-        float distance = 3.0f, distanceArrow = 0.05f;
-
-        // 次のポイントに行くための変数
-        int pointNext = 1;
-
-        // 経過時間を取得する
-        auto deltaTime = App::GetApp()->GetElapsedTime();
-
-        // 初期位置を取得したらそれ以降は絶対に位置を更新してはイケない
-        if (m_isFirstTime == true)
-        {
-            // 位置を初期化する
-            m_InitialPosition = transPos;
-            m_isFirstTime = false;
-        }
-
-        // 待機時間
-        if (m_isStand == true)
-        {
-            if (m_InitialStandTime > ZERO_TIME)
-            {
-                m_InitialStandTime -= deltaTime;
-            }
-            else if (m_InitialStandTime <= ZERO_TIME)
-            {
-                m_isStand = false;
-                m_isWandering = true;
-
-                m_InitialWanderingTime = randTime;
-
-                // 
-                m_NumPoint = static_cast<Point>((static_cast<int>(m_NumPoint) + pointNext) % m_PointPositions.size());
-
-                // 初期値を格納する
-                m_TargetPosition = m_InitialPosition;
-
-                switch (m_NumPoint)
-                {
-                case Point0: // 原点
-                    m_TargetPosition = m_InitialPosition;
-                    break;
-
-                case Point1:
-                    m_TargetPosition = m_PointPositions[1];
-                    break;
-
-                case Point2:
-                    m_TargetPosition = m_PointPositions[2];
-                    break;
-
-                case Point3:
-                    m_TargetPosition = m_PointPositions[3];
-                    break;
-
-                default:
-                    break;
-                }
-            }
-        }
-        // 徘徊時間
-        else if (m_isWandering == true)
-        {
-            // ターゲット（点）までのベクトルを計算
-            float diffX = m_TargetPosition.x - transPos.x;
-            float diffZ = m_TargetPosition.z - transPos.z;
-
-            // ターゲットまでの距離を計算
-            float distance = sqrtf(diffX * diffX + diffZ * diffZ);
-
-            if (distance > distanceArrow)
-            {
-                float forward = atan2f(diffX, diffZ);
-                transComp->SetRotation(transRot.x, forward, transRot.z);
-
-                transPos.x += (diffX / distance) * speed * deltaTime;
-                transPos.z += (diffZ / distance) * speed * deltaTime;
-            }
-            // どれかの点に到達したとき
-            else
-            {
-                // 強制的に点に重ねる
-                transPos.x = m_TargetPosition.x;
-                transPos.z = m_TargetPosition.z;
-
-                // また待機時間に戻す
-                m_isWandering = false;
-                m_isStand = true;
-
-                m_InitialStandTime = randTime;
-            }
-
-            // 敵の位置を最終的に更新する
-            transComp->SetPosition(transPos);
-        }
-    }
-
     Vec3 EnemyBase::CalculateEndPointRayAngle(const Vec3& startPos, const float& forwardAngle, const float& angle, float rayRange)
     {
         float targetAngle = forwardAngle + XMConvertToRadians(angle);
@@ -593,15 +473,6 @@ namespace basecross
         float endPosZ = startPos.z + (dir.z * rayRange);
 
         return Vec3(endPosX, startPos.y, endPosZ);
-    }
-
-    void EnemyBase::PointPosition(int number, const Vec3& pos)
-    {
-        if (number >= m_PointPositions.size())
-        {
-            m_PointPositions.resize(number + 1);
-        }
-        m_PointPositions[number] = pos;
     }
 
     const bool EnemyBase::IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, const Vec3& basePos)

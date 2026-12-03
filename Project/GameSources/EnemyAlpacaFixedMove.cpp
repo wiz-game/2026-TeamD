@@ -56,7 +56,6 @@ namespace basecross
 	void EnemyAlpacaFixedMove::OnUpdate()
 	{
 		m_draw->UpdateAnimation(App::GetApp()->GetElapsedTime());
-		PointMove(GetThis<EnemyAlpacaFixedMove>(), m_Speed);
 	}
 }
 //end basecross

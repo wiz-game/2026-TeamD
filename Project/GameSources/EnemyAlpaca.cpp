@@ -150,28 +150,9 @@ namespace basecross
 
 			auto objDrawComp = obj->GetComponent<PNTStaticDraw>(false);
 
-			Vec3 hitPos;
 			// 正面
 			if (IsWallHit(objDrawComp, startFSp, endFSp, transPos))
 			{
-				Vec3 hitPos;
-				// 正面
-				if (IsWallHit(objDrawComp, startFSp, endFSp, transPos))
-				{
-					SetCanGoForward(false);
-				}
-
-				// 左
-				if (IsWallHit(objDrawComp, startLSp, endLSp, transPos))
-				{
-					SetCanGoForward(false);
-				}
-
-				// 右
-				if (IsWallHit(objDrawComp, startRSp, endRSp, transPos))
-				{
-					SetCanGoRight(false);
-				}
 				SetCanGoForward(false);
 			}
 

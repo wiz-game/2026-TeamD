@@ -34,17 +34,8 @@
     <Filter Include="StageObjs\Mushroom">
       <UniqueIdentifier>{45cb8b8a-fa28-45d1-b5c7-76cdb52820cc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys">
-      <UniqueIdentifier>{85694c62-382e-4de7-9053-e8b7df7afc38}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Enemys\EnemyBase">
-      <UniqueIdentifier>{9efee019-3b70-4d8d-96bf-e021d5148ea0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="StageObjs\Dirt">
       <UniqueIdentifier>{39d59122-b66e-4782-821f-96b7efd9fd24}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Enemys\EnemyAlpaca">
-      <UniqueIdentifier>{fa65c350-268e-4710-ad92-837b193b8bba}</UniqueIdentifier>
     </Filter>
     <Filter Include="Other\Gizmo">
       <UniqueIdentifier>{d5b71f8e-698d-459f-8589-0afde89ea35a}</UniqueIdentifier>
@@ -187,25 +178,31 @@
     <Filter Include="StageObjs\SoilWall">
       <UniqueIdentifier>{48f68fb5-6140-4cf2-8915-fd1e9b94c578}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys\EnemyAlpacaFixedMove">
-      <UniqueIdentifier>{b783f4da-5f29-4934-a161-33d16710ce51}</UniqueIdentifier>
-    </Filter>
     <Filter Include="UIs\UIStatueNum">
       <UniqueIdentifier>{9fa748ce-bfe3-4a70-bb01-3bdac6c7c09b}</UniqueIdentifier>
     </Filter>
     <Filter Include="Player\Awapaka">
       <UniqueIdentifier>{3f9e39f1-a7af-4924-8107-19596e903120}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys\EnemyState">
+    <Filter Include="Enemies">
+      <UniqueIdentifier>{85694c62-382e-4de7-9053-e8b7df7afc38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Enemies\EnemyBase">
+      <UniqueIdentifier>{9efee019-3b70-4d8d-96bf-e021d5148ea0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Enemies\EnemyAlpaca">
+      <UniqueIdentifier>{fa65c350-268e-4710-ad92-837b193b8bba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Enemies\EnemyState">
       <UniqueIdentifier>{dbe6166c-8043-46e6-baf0-211d39210c4c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys\EnemyState\ArrivalState">
+    <Filter Include="Enemies\EnemyState\ArrivalState">
       <UniqueIdentifier>{0caa2c45-d5d2-4e1c-901a-3dc14d28e900}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys\EnemyState\AngryState">
+    <Filter Include="Enemies\EnemyState\AngryState">
       <UniqueIdentifier>{b768e69a-f816-48d1-8969-deceae41c401}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemys\EnemyState\IdleState">
+    <Filter Include="Enemies\EnemyState\IdleState">
       <UniqueIdentifier>{ade6fec0-9370-4938-bcbd-7db0d23d8715}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -280,7 +277,7 @@
       <Filter>Other\MyCamera</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemyBase.h">
-      <Filter>Enemys\EnemyBase</Filter>
+      <Filter>Enemies\EnemyBase</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Dirt.h">
       <Filter>StageObjs\Dirt</Filter>
@@ -292,7 +289,7 @@
       <Filter>Other</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemyAlpaca.h">
-      <Filter>Enemys\EnemyAlpaca</Filter>
+      <Filter>Enemies\EnemyAlpaca</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Gizmo.h">
       <Filter>Other\Gizmo</Filter>
@@ -393,9 +390,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)SoilWall.h">
       <Filter>StageObjs\SoilWall</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)EnemyAlpacaFixedMove.h">
-      <Filter>Enemys\EnemyAlpacaFixedMove</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)SoilWallShort.h">
       <Filter>StageObjs\SoilWall</Filter>
     </ClInclude>
@@ -409,13 +403,13 @@
       <Filter>Player\Awapaka</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)ArrivalState.h">
-      <Filter>Enemys\EnemyState\ArrivalState</Filter>
+      <Filter>Enemies\EnemyState\ArrivalState</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)AngryState.h">
-      <Filter>Enemys\EnemyState\AngryState</Filter>
+      <Filter>Enemies\EnemyState\AngryState</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)IdleState.h">
-      <Filter>Enemys\EnemyState\IdleState</Filter>
+      <Filter>Enemies\EnemyState\IdleState</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -486,13 +480,13 @@
       <Filter>Other\MyCamera</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemyBase.cpp">
-      <Filter>Enemys\EnemyBase</Filter>
+      <Filter>Enemies\EnemyBase</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Dirt.cpp">
       <Filter>StageObjs\Dirt</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemyAlpaca.cpp">
-      <Filter>Enemys\EnemyAlpaca</Filter>
+      <Filter>Enemies\EnemyAlpaca</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Gizmo.cpp">
       <Filter>Other\Gizmo</Filter>
@@ -590,9 +584,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)UISlide.cpp">
       <Filter>Stages\SelectStage</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)EnemyAlpacaFixedMove.cpp">
-      <Filter>Enemys\EnemyAlpacaFixedMove</Filter>
-    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)SoilWallLong.cpp">
       <Filter>StageObjs\SoilWall</Filter>
     </ClCompile>
@@ -606,13 +597,13 @@
       <Filter>Player\Awapaka</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)ArrivalState.cpp">
-      <Filter>Enemys\EnemyState\ArrivalState</Filter>
+      <Filter>Enemies\EnemyState\ArrivalState</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)AngryState.cpp">
-      <Filter>Enemys\EnemyState\AngryState</Filter>
+      <Filter>Enemies\EnemyState\AngryState</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)IdleState.cpp">
-      <Filter>Enemys\EnemyState\IdleState</Filter>
+      <Filter>Enemies\EnemyState\IdleState</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
