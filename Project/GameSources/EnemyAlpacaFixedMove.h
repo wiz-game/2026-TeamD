@@ -15,10 +15,6 @@ namespace basecross
 	class EnemyAlpacaFixedMove : public EnemyBase
 	{
 	private:
-		//Vec3 m_Position;
-		//Vec3 m_Scale;
-		//Vec3 m_Rotation;
-
 		std::shared_ptr<Transform> m_transform;
 		std::shared_ptr<Gravity> m_gravity;
 		std::shared_ptr<PNTBoneModelDraw> m_draw;

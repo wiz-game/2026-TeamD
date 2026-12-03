@@ -34,12 +34,16 @@ namespace basecross
 		auto myComp = Obj->GetComponent<Transform>();
 		auto myPos = myComp->GetPosition();
 		// プレイヤーと自身の距離を計算する
-		auto distancePos = playerPos - myPos;
-		distancePos.y = 0.0f;
+		//auto distancePos = playerPos - myPos;
+		float distancePosX = playerPos.x - myPos.x;
+		float distancePosY = playerPos.y - myPos.y;
+		float distancePosZ = playerPos.z - myPos.z;
+		auto distancePos = (distancePosX * distancePosX) + (distancePosY * distancePosY) + (distancePosZ * distancePosZ);
+		distancePosY = 0.0f;
 
 		float distanceRange = 7.0f;
 		// 索敵外から出たら徘徊に戻る
-		if (distancePos.length() >= distanceRange)
+		if (distancePos >= distanceRange)
 		{
 			Obj->SetDetection(false);
 		}
