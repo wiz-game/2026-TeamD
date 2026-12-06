@@ -16,7 +16,6 @@
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)AngryState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Apple.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ArrivalState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Awapaka.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)BinaryFile.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Board.h" />
@@ -86,7 +85,6 @@
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)AngryState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Apple.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)ArrivalState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Awapaka.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Board.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Bubble.cpp" />

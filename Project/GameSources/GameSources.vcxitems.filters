@@ -196,9 +196,6 @@
     <Filter Include="Enemies\EnemyState">
       <UniqueIdentifier>{dbe6166c-8043-46e6-baf0-211d39210c4c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Enemies\EnemyState\ArrivalState">
-      <UniqueIdentifier>{0caa2c45-d5d2-4e1c-901a-3dc14d28e900}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Enemies\EnemyState\AngryState">
       <UniqueIdentifier>{b768e69a-f816-48d1-8969-deceae41c401}</UniqueIdentifier>
     </Filter>
@@ -402,9 +399,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Awapaka.h">
       <Filter>Player\Awapaka</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)ArrivalState.h">
-      <Filter>Enemies\EnemyState\ArrivalState</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)AngryState.h">
       <Filter>Enemies\EnemyState\AngryState</Filter>
     </ClInclude>
@@ -595,9 +589,6 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Awapaka.cpp">
       <Filter>Player\Awapaka</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)ArrivalState.cpp">
-      <Filter>Enemies\EnemyState\ArrivalState</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)AngryState.cpp">
       <Filter>Enemies\EnemyState\AngryState</Filter>
