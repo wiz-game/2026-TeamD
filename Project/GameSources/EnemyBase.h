@@ -149,13 +149,13 @@ namespace basecross
 			return m_loseSightRange;
 		}
 
-		void ChangeEnemyState(const shared_ptr<ObjState<EnemyBase>>& newName)
+		void ChangeEnemyState(const shared_ptr<ObjState<EnemyBase>>& newStateName) 
 		{
-			if (m_eStateMachine == nullptr)
+			if (m_eStateMachine == nullptr || newStateName == nullptr)
 			{
 				return;
 			}
-			m_eStateMachine->ChangeState(newName);
+			m_eStateMachine->ChangeState(newStateName);
 		}
 	};
 }

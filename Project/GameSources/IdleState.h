@@ -10,7 +10,7 @@
 namespace basecross 
 {
 	//--------------------------------------------------------------------------------------
-	//	class GenericSprite : public GameObject;
+	//	class IdleState : public GameObject;
 	//--------------------------------------------------------------------------------------
 	class IdleState : public ObjState<EnemyBase>
 	{
