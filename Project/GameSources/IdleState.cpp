@@ -22,12 +22,17 @@ namespace basecross
 
 	void IdleState::Execute(const shared_ptr<EnemyBase>& Obj)
 	{
+		if (Obj == nullptr)
+		{
+			return;
+		}
+
 		Obj->MazeWandering(Obj);
 		Obj->DetectionRange(Obj);
 
-		if (Obj->GetDetection() == true)
+		if (Obj->GetDetection())
 		{
-			Obj->m_eStateMachine->ChangeState(AngryState::Instance());
+			Obj->ChangeEnemyState(AngryState::Instance());
 		}
 	}
 
