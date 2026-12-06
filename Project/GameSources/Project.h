@@ -64,7 +64,6 @@
 // ステート
 #include "IdleState.h"
 #include "AngryState.h"
-#include "ArrivalState.h"
 
 // アイテム
 #include "ItemBase.h"
