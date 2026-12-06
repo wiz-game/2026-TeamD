@@ -48,6 +48,8 @@ namespace basecross
 			RandomRotNum,
 		}m_NumRandRot;
 
+		float m_loseSightRange;
+
 	protected:
 		bool m_Detection;
 
@@ -140,6 +142,20 @@ namespace basecross
 		void SetDetection(bool detection)
 		{
 			m_Detection = detection;
+		}
+
+		float GetLoseSightRange() const
+		{
+			return m_loseSightRange;
+		}
+
+		void ChangeEnemyState(const shared_ptr<ObjState<EnemyBase>>& newName)
+		{
+			if (m_eStateMachine == nullptr)
+			{
+				return;
+			}
+			m_eStateMachine->ChangeState(newName);
 		}
 	};
 }
