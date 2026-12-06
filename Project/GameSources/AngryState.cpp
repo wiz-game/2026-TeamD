@@ -1,5 +1,5 @@
 /*!
-@file Foo.cpp
+@file AngryState.cpp
 @brief キャラクターなど実体
 */
 
@@ -21,37 +21,36 @@ namespace basecross
 
 	void AngryState::Execute(const shared_ptr<EnemyBase>& Obj)
 	{
-		Obj->Tracking(Obj);
 		// Playerの情報を取得する
-		auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player");
+		auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player",false);
 		if (!player)
 		{
 			return;
 		}
+		Obj->Tracking(Obj);
 		auto playerComp = player->GetComponent<Transform>();
 		auto playerPos = playerComp->GetPosition();
 		// 自身の位置を取得する
 		auto myComp = Obj->GetComponent<Transform>();
 		auto myPos = myComp->GetPosition();
 		// プレイヤーと自身の距離を計算する
-		//auto distancePos = playerPos - myPos;
 		float distancePosX = playerPos.x - myPos.x;
 		float distancePosY = playerPos.y - myPos.y;
 		float distancePosZ = playerPos.z - myPos.z;
 		auto distancePos = (distancePosX * distancePosX) + (distancePosY * distancePosY) + (distancePosZ * distancePosZ);
-		distancePosY = 0.0f;
 
-		float distanceRange = 7.0f;
+		float loseSightRangeSq = Obj->GetLoseSightRange() * Obj->GetLoseSightRange();
 		// 索敵外から出たら徘徊に戻る
-		if (distancePos >= distanceRange)
+		if (distancePos >= loseSightRangeSq)
 		{
 			Obj->SetDetection(false);
 		}
 
-		if (Obj->GetDetection() == false)
+		if (!Obj->GetDetection())
 		{
-			Obj->m_eStateMachine->ChangeState(IdleState::Instance());
+			Obj->ChangeEnemyState(IdleState::Instance());
 		}
+
 	}
 
 	void AngryState::Exit(const shared_ptr<EnemyBase>& Obj)

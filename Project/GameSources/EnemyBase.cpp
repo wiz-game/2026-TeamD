@@ -22,6 +22,7 @@ namespace basecross
         m_targetRotY(0.0f),
         m_rayRange(1.6f),
         m_rayDistanceRange(2.4f),
+        m_loseSightRange(7.0f),
 
         // 移動速度
         m_Speed(2.5),
