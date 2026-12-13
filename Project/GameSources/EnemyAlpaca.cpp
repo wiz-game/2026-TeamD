@@ -9,7 +9,6 @@
 
 namespace basecross 
 {
-
 	// 初期化
 	void EnemyAlpaca::OnCreate()
 	{
@@ -60,9 +59,9 @@ namespace basecross
 	// 更新
 	void EnemyAlpaca::OnUpdate()
 	{
+		CheckWall();
 		m_eStateMachine->Update();
 		m_draw->UpdateAnimation(App::GetApp()->GetElapsedTime());
-		DebugString();
 		Stun();
 
 		if (!GetContatofBubble())
@@ -71,59 +70,23 @@ namespace basecross
 			{
 				m_draw->ChangeCurrentAnimation(L"Walk");
 			}
-			if (m_effectHandle)
+			if (m_effectHandle != EffectManager::Instance().GetEffNull())
 			{
-				EffectManager::Instance().StopEffect(m_effectHandle);
+				//EffectManager::Instance().StopEffect(m_effectHandle);
+				EffectManager::Instance().SetEffStopAndNull(m_effectHandle);
 				m_isStanEffectDraw = false;
 			}
 		}
 	}
 
-	void EnemyAlpaca::DebugString()
+	void EnemyAlpaca::CheckWall()
 	{
-		GameManager::Instance().AddDebugStr(L"StunTimer", GetStunTime());
-		//GameManager::AddDebugLog(L"", m_Num);
-	}
-
-
-	void EnemyAlpaca::OnCollisionEnter(shared_ptr<GameObject>& Other)
-	{
-		// 共通の当たり判定・フラグ更新を走らせる
-		OnCollisionExecute(Other);
-
-		auto bubble = dynamic_pointer_cast<Bubble>(Other);
-		if (bubble)
-		{
-			if (bubble->GetBubblePowerUp())
-			{
-				if (!m_isStanEffectDraw)
-				{
-					SoundManager::Instance().PlaySE(L"Stan_SE");
-					m_draw->ChangeCurrentAnimation(L"GameOver");
-					auto pos = GetComponent<Transform>()->GetPosition();
-					m_effectHandle = EffectManager::Instance().PlayEffect(L"Stan", Vec3(pos.x, pos.y + 2.0f, pos.z));
-					EffectManager::Instance().SetScale(m_effectHandle, Vec3(0.4f));
-					m_isStanEffectDraw = true;
-				}
-				SetIsContactOfBubbleetStun(true);
-			}
-		}
-	}
-
-	void EnemyAlpaca::OnCollisionExecute(shared_ptr<GameObject>& Other)
-	{
-		if (!Other->FindTag(L"Wall"))
-		{
-			return;
-		}
-
 		SetCanGoForward(true);
 		SetCanGoLeft(true);
 		SetCanGoRight(true);
 
 		// 引数の情報を取得する
-		auto transComp = GetThis<EnemyAlpaca>()->GetComponent<Transform>();
-		auto transPos = transComp->GetPosition();
+		auto transPos = m_transform->GetPosition();
 
 		float startReyPos_Y = 0.3f;
 		Vec3 startReyPos = Vec3(transPos.x, transPos.y + startReyPos_Y, transPos.z);
@@ -171,8 +134,25 @@ namespace basecross
 		}
 	}
 
-	void EnemyAlpaca::OnCollisionExit(shared_ptr<GameObject>& Other)
+	void EnemyAlpaca::OnCollisionEnter(shared_ptr<GameObject>& Other)
 	{
+		auto bubble = dynamic_pointer_cast<Bubble>(Other);
+		if (bubble)
+		{
+			if (bubble->GetBubblePowerUp())
+			{
+				if (!m_isStanEffectDraw)
+				{
+					SoundManager::Instance().PlaySE(L"Stan_SE");
+					m_draw->ChangeCurrentAnimation(L"GameOver");
+					auto pos = m_transform->GetPosition();
+					m_effectHandle = EffectManager::Instance().PlayEffect(L"Stan", Vec3(pos.x, pos.y + 2.0f, pos.z));
+					EffectManager::Instance().SetScale(m_effectHandle, Vec3(0.4f));
+					m_isStanEffectDraw = true;
+				}
+				SetIsContactOfBubbleetStun(true);
+			}
+		}
 	}
 }
 //end basecross
