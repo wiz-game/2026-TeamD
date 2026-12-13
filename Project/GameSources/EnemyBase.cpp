@@ -27,7 +27,7 @@ namespace basecross
         // 移動速度
         m_Speed(2.5),
         m_DefaultSpeed(2.5),
-        
+
         m_rotToHeadLeap(0.5f),
 
         // 壁を回避中かどうか
@@ -42,8 +42,11 @@ namespace basecross
         m_StunTime(0.0f),
         m_InitStunTime(3.0f),
 
-        m_stuckTimer(0.0f)
-    {}
+        m_stuckTimer(0.0f),
+
+        m_NumRandRot()
+    {
+    }
 
     void EnemyBase::OnCreate()
     {
@@ -115,39 +118,22 @@ namespace basecross
 
         const float radius = 7.0f, rangeHeight = 0.3f;
 
-        Vec3 startReyPos = Vec3(transPos.x, rangeHeight, transPos.z);
+        Vec3 startReyPos = Vec3(transPos.x, transPos.y + rangeHeight, transPos.z);
 
         Vec3 endPSp(playerPos.x, transPos.y + rangeHeight, playerPos.z);
 
-        float dotAngle = XMConvertToRadians(50.0f);
+        constexpr float dotAngle = XMConvertToRadians(50.0f);
 
         // プレイヤーが視界内に入っていたら
         if (distance < radius && dot >= cosf(dotAngle))
         {
-            m_Detection = true;
-            // 全てのオブジェクトを探す
-            for (auto& obj : GetStage()->GetGameObjectVec())
+            if (IsWallSearch(radius, startReyPos, endPSp))
             {
-                // Wallのタグを持っているオブジェクトのみ判定をする
-                if (!obj->FindTag(L"Wall"))
-                {
-                    continue;
-                }
-
-                // コンポーネントが静的だったら
-                auto drawComp = obj->GetComponent<PNTStaticDraw>(false);
-                if (drawComp)
-                {
-                    Vec3 hitPoint;  // レイがメッシュと衝突した座標
-                    TRIANGLE tri;   // メッシュ
-                    size_t index;   //
-                    // 対象のオブジェクトと自分のレイの間に障害物があったら視界に入っていない
-                    if (drawComp->HitTestStaticMeshSegmentTrianglesToAffine(startReyPos, endPSp, hitPoint, tri, index))
-                    {
-                        m_Detection = false;
-                        break;
-                    }
-                }
+                m_Detection = false;
+            }
+            else
+            {
+                m_Detection = true;
             }
         }
         else
@@ -166,7 +152,7 @@ namespace basecross
         }
 
         // ステージ情報を取得する
-        auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player",false);
+        auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player", false);
         if (player == nullptr)
         {
             return;
@@ -204,58 +190,38 @@ namespace basecross
         Vec3 endSp(endX, transPos.y + rangeHeight, endZ);
 
         float currentAngle = atan2f(targetVec.x, targetVec.z);
-        float angleR = currentAngle + XMConvertToRadians(45.0f);
-        float angleL = currentAngle - XMConvertToRadians(45.0f);
 
-        // targetVecに寄せた計算をする-------------------------------------------------------------
-        Vec3 dirF = targetVec;
+        Vec3 endRSp = CalculateEndPointRayAngle(startReyPos, currentAngle, 45.0f, m_rayRange);
+        Vec3 endLSp = CalculateEndPointRayAngle(startReyPos, currentAngle, -45.0f, m_rayRange);
+        
+        // 正面
+        if (IsWallSearch(m_rayRange, startReyPos, endSp))
+        {
+            m_canGoForward = false;
+        }
+        else
+        {
+            m_canGoForward = true;
+        }
+
         // 右
-        Vec3 dirR(sinf(angleR), 0.0f, cosf(angleR));
-        dirR.normalize();
-        float endRX = startReyPos.x + (dirR.x * distanceRange);
-        float endRZ = startReyPos.z + (dirR.z * distanceRange);
-        Vec3 endRSp(endRX, transPos.y + rangeHeight, endRZ);
+        if (IsWallSearch(m_rayRange, startReyPos, endRSp))
+        {
+            m_canGoRight = false;
+        }
+        else
+        {
+            m_canGoRight = true;
+        }
 
         // 左
-        Vec3 dirL(sinf(angleL), 0.0f, cosf(angleL));
-        dirL.normalize();
-        float endLX = startReyPos.x + (dirL.x * distanceRange);
-        float endLZ = startReyPos.z + (dirL.z * distanceRange);
-        Vec3 endLSp(endLX, transPos.y + rangeHeight, endLZ);
-        //------------------------------------------------------------------------------------------
-
-        m_canGoForward = true;
-        m_canGoLeft = true;
-        m_canGoRight = true;
-
-        for (auto& obj : stage->GetGameObjectVec())
+        if (IsWallSearch(m_rayRange, startReyPos, endLSp))
         {
-            if (obj == gameObject)
-            {
-                continue;
-            }
-
-            auto modelObj = obj->GetComponent<PNTStaticDraw>(false);
-            if (modelObj)
-            {
-                if (obj->FindTag(L"Wall"))
-                {
-                    if (IsWallHit(modelObj, startReyPos, endSp, transPos))
-                    {
-                        m_canGoForward = false;
-                    }
-
-                    if (IsWallHit(modelObj, startReyPos, endLSp, transPos))
-                    {
-                        m_canGoLeft = false;
-                    }
-
-                    if (IsWallHit(modelObj, startReyPos, endRSp, transPos))
-                    {
-                        m_canGoRight = false;
-                    }
-                }
-            }
+            m_canGoLeft = false;
+        }
+        else
+        {
+            m_canGoLeft = true;
         }
 
         float timerZero = 0.0f;
@@ -271,6 +237,8 @@ namespace basecross
             }
         }
 
+        Vec3 dirR = endRSp - startReyPos;
+        Vec3 dirL = endLSp - startReyPos;
         if (m_isAvoiding)
         {
             m_avoidTimer -= delta;
@@ -287,11 +255,11 @@ namespace basecross
                     {
                     case RandomRotL:
                     default:
-                        targetVec = dirL;
+                        targetVec = dirL.normalize();
                         break;
 
                     case RandomRotR:
-                        targetVec = dirR;
+                        targetVec = dirR.normalize();
                         break;
                     }
                 }
@@ -299,15 +267,15 @@ namespace basecross
                 // 回避方向の決定
                 else if (m_canGoLeft && !m_canGoRight)
                 {
-                    targetVec = dirL;
+                    targetVec = dirL.normalize();
                 }
                 else if (m_canGoRight && !m_canGoLeft)
                 {
-                    targetVec = dirR;
+                    targetVec = dirR.normalize();
                 }
                 else
                 {
-                    targetVec = -dirF;
+                    targetVec = -targetVec.normalize();
                 }
             }
         }
@@ -378,7 +346,7 @@ namespace basecross
         if (m_isRotated == false)
         {
             const float STUCK_RANGE = 0.85f;
-            const float TIMER_SPEED = 1.0f,STUCK_TIMERLIMIT = 3.0f,RESET_TIMER = 0.0f;
+            const float TIMER_SPEED = 1.0f, STUCK_TIMERLIMIT = 3.0f, RESET_TIMER = 0.0f;
             float delta = App::GetApp()->GetElapsedTime();
             if (m_stuckTimer == RESET_TIMER)
             {
@@ -403,7 +371,7 @@ namespace basecross
 
         }
 
-        
+
 
         const float LIMIT_ANGLE = 360.0f, ZERO_ANGLE = 0.0f;
         if (m_isRotated)
@@ -423,9 +391,8 @@ namespace basecross
                     m_canGoRight = true;
                 }
             }
-
             // 目標の角度より現在の角度が大きい場合
-            if (m_rotY > m_targetRotY)
+            else if (m_rotY > m_targetRotY)
             {
                 m_rotY -= App::GetApp()->GetElapsedTime() * m_rotationSpeed;
 
@@ -438,17 +405,6 @@ namespace basecross
                     m_canGoLeft = true;
                     m_canGoRight = true;
                 }
-            }
-
-            // 360°以上になったら0°に戻す
-            if (m_rotY >= XMConvertToRadians(LIMIT_ANGLE))
-            {
-                m_rotY = XMConvertToRadians(ZERO_ANGLE);
-            }
-
-            if (m_rotY <= XMConvertToRadians(-LIMIT_ANGLE))
-            {
-                m_rotY = XMConvertToRadians(ZERO_ANGLE);
             }
 
             transComp->SetRotation(rot_X, m_rotY, rot_Z);
@@ -489,5 +445,38 @@ namespace basecross
         }
         return false;
     }
+
+    const bool EnemyBase::IsWallSearch(const float& maxRange, const Vec3& startPos, const Vec3& endPos)
+    {
+        // 全てのオブジェクトを探す
+        for (auto& obj : GetStage()->GetGameObjectVec())
+        {
+            // Wallのタグを持っているオブジェクトのみ判定をする
+            if (!obj->FindTag(L"Wall") || obj.get() == this)
+            {
+                continue;
+            }
+
+            // コンポーネントが静的だったら
+            auto drawComp = obj->GetComponent<PNTStaticDraw>(false);
+            if (drawComp)
+            {
+                Vec3 hitPoint;  // レイがメッシュと衝突した座標
+                TRIANGLE tri;   // メッシュ
+                size_t index;   //
+                // 対象のオブジェクトと自分のレイの間に障害物があったら視界に入っていない
+                if (drawComp->HitTestStaticMeshSegmentTrianglesToAffine(startPos, endPos, hitPoint, tri, index))
+                {
+                    Vec3 dir(hitPoint.x - startPos.x, 0.0f, hitPoint.z - startPos.z);
+                    if (dir.length() >= 0.1f && dir.length() <= maxRange)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
 
 }

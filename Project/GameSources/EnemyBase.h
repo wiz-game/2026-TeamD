@@ -100,6 +100,7 @@ namespace basecross
 		// angleは度数法で書いてください
 		Vec3 CalculateEndPointRayAngle(const Vec3& startPos,const float& forwardAngle,const float& angle,float rayRange);
 		const bool IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, const Vec3& basePos);
+		const bool IsWallSearch(const float& maxRange,const Vec3&startPos,const Vec3& endPos);
 
 		void Stun();
 
