@@ -21,6 +21,10 @@ namespace basecross
 
 	void AngryState::Execute(const shared_ptr<EnemyBase>& Obj)
 	{
+		if (!Obj)
+		{
+			return;
+		}
 		// Playerの情報を取得する
 		auto player = App::GetApp()->GetScene<Scene>()->GetActiveStage()->GetSharedGameObject<Player>(L"Player",false);
 		if (!player)
