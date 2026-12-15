@@ -50,6 +50,8 @@ namespace basecross
 
 		float m_loseSightRange;
 
+		// レイの範囲
+		float m_rayRange;
 	protected:
 		bool m_Detection;
 
@@ -68,7 +70,6 @@ namespace basecross
 		float m_targetRotY;
 
 		// レイの大きさ
-		float m_rayRange;
 		float m_rayDistanceRange;
 
 		// 壁を回避中かどうか
@@ -99,8 +100,9 @@ namespace basecross
 		// ヘルパー関数
 		// angleは度数法で書いてください
 		Vec3 CalculateEndPointRayAngle(const Vec3& startPos,const float& forwardAngle,const float& angle,float rayRange);
-		const bool IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, const Vec3& basePos);
+		const bool IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, float maxRange);
 		const bool IsWallSearch(const float& maxRange,const Vec3&startPos,const Vec3& endPos);
+		void UpdateWallDetection(const Vec3& startPos, float forwardAngle);
 
 		void Stun();
 
@@ -110,12 +112,17 @@ namespace basecross
 			return m_Detection;
 		}
 
+		float GetSpeed() const
+		{
+			return m_Speed;
+		}
+
 		float GetStunTime() const
 		{
 			return m_StunTime;
 		}
 
-		float GetContatofBubble() const
+		bool GetContatofBubble() const
 		{
 			return m_isContactofBubble;
 		}
@@ -157,6 +164,11 @@ namespace basecross
 				return;
 			}
 			m_eStateMachine->ChangeState(newStateName);
+		}
+
+		float GetRayRange() const
+		{
+			return m_rayRange;
 		}
 	};
 }

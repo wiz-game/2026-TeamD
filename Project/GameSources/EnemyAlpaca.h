@@ -21,15 +21,12 @@ namespace basecross
 		std::shared_ptr<Gravity> m_gravity;
 		std::shared_ptr<PNTBoneModelDraw> m_draw;
 
-		float m_Speed;
-
 		EffectHandle m_effectHandle;
 		bool m_isStanEffectDraw;
 	public:
 		// 構築と破棄
 		EnemyAlpaca(const shared_ptr<Stage>& stage,const STRUCT_ObjectParam& objectParam) :
 			EnemyBase(stage,objectParam),
-			m_Speed(1.0f),
 			m_effectHandle(),
 			m_isStanEffectDraw(false)
 		{

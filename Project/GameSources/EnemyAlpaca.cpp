@@ -81,10 +81,10 @@ namespace basecross
 
 	void EnemyAlpaca::CheckWall()
 	{
-		SetCanGoForward(true);
-		SetCanGoLeft(true);
-		SetCanGoRight(true);
-
+		if (!m_eStateMachine || m_eStateMachine->GetCurrentState() == AngryState::Instance())
+		{
+			return;
+		}
 		// 引数の情報を取得する
 		auto transPos = m_transform->GetPosition();
 
@@ -99,39 +99,13 @@ namespace basecross
 		Vec3 startLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, startRange);  // 左
 
 		// レイ（エンド）
-		Vec3 endFSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 0, m_rayRange);       // 正面
-		Vec3 endRSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 90.0f, m_rayRange);   // 右
-		Vec3 endLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, m_rayRange);  // 左
+		Vec3 endFSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 0.0f, GetRayRange());       // 正面
+		Vec3 endRSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 90.0f, GetRayRange());   // 右
+		Vec3 endLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, GetRayRange());  // 左
 
-		// 全てのゲームオブジェクトを探す
-		for (auto& obj : GetStage()->GetGameObjectVec())
-		{
-			if (!obj->FindTag(L"Wall"))
-			{
-				continue;
-			}
-
-			auto objDrawComp = obj->GetComponent<PNTStaticDraw>(false);
-
-			// 正面
-			if (IsWallHit(objDrawComp, startFSp, endFSp, transPos))
-			{
-				SetCanGoForward(false);
-			}
-
-			// 左
-			if (IsWallHit(objDrawComp, startLSp, endLSp, transPos))
-			{
-				SetCanGoLeft(false);
-			}
-
-			// 右
-			if (IsWallHit(objDrawComp, startRSp, endRSp, transPos))
-			{
-				SetCanGoRight(false);
-			}
-
-		}
+		SetCanGoForward(!IsWallSearch(GetRayRange(), startFSp, endFSp));
+		SetCanGoRight(!IsWallSearch(GetRayRange(), startRSp, endRSp));
+		SetCanGoLeft(!IsWallSearch(GetRayRange(), startLSp, endLSp));
 	}
 
 	void EnemyAlpaca::OnCollisionEnter(shared_ptr<GameObject>& Other)
