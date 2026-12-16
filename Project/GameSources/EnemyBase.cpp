@@ -94,7 +94,7 @@ namespace basecross
     void EnemyBase::DetectionRange(const shared_ptr<GameObject>& gameObject)
     {
         // 現在のステージの情報を取得する
-        auto player = GetStage()->GetSharedGameObject<Player>(L"Player",false);
+        auto player = GetStage()->GetSharedGameObject<Player>(L"Player", false);
         if (player == nullptr)
         {
             return;

@@ -7,7 +7,7 @@
 #include "stdafx.h"
 #include "EnemyBase.h"
 
-namespace basecross 
+namespace basecross
 {
 
 
@@ -25,8 +25,8 @@ namespace basecross
 		bool m_isStanEffectDraw;
 	public:
 		// 構築と破棄
-		EnemyAlpaca(const shared_ptr<Stage>& stage,const STRUCT_ObjectParam& objectParam) :
-			EnemyBase(stage,objectParam),
+		EnemyAlpaca(const shared_ptr<Stage>& stage, const STRUCT_ObjectParam& objectParam) :
+			EnemyBase(stage, objectParam),
 			m_effectHandle(),
 			m_isStanEffectDraw(false)
 		{

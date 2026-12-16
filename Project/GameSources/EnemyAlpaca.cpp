@@ -7,7 +7,7 @@
 #include "Project.h"
 #include <cmath>
 
-namespace basecross 
+namespace basecross
 {
 	// 初期化
 	void EnemyAlpaca::OnCreate()
@@ -44,7 +44,7 @@ namespace basecross
 
 		m_draw->SetMeshToTransformMatrix(spanMat);
 		shadowComp->SetMeshToTransformMatrix(spanMat);
-		
+
 		m_eStateMachine.reset(new StateMachine<EnemyBase>(GetThis<EnemyBase>()));
 		m_eStateMachine->ChangeState(IdleState::Instance());
 
