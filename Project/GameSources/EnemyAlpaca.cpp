@@ -7,9 +7,8 @@
 #include "Project.h"
 #include <cmath>
 
-namespace basecross 
+namespace basecross
 {
-
 	// 初期化
 	void EnemyAlpaca::OnCreate()
 	{
@@ -45,7 +44,7 @@ namespace basecross
 
 		m_draw->SetMeshToTransformMatrix(spanMat);
 		shadowComp->SetMeshToTransformMatrix(spanMat);
-		
+
 		m_eStateMachine.reset(new StateMachine<EnemyBase>(GetThis<EnemyBase>()));
 		m_eStateMachine->ChangeState(IdleState::Instance());
 
@@ -60,9 +59,9 @@ namespace basecross
 	// 更新
 	void EnemyAlpaca::OnUpdate()
 	{
+		CheckWall();
 		m_eStateMachine->Update();
 		m_draw->UpdateAnimation(App::GetApp()->GetElapsedTime());
-		DebugString();
 		Stun();
 
 		if (!GetContatofBubble())
@@ -71,59 +70,23 @@ namespace basecross
 			{
 				m_draw->ChangeCurrentAnimation(L"Walk");
 			}
-			if (m_effectHandle)
+			if (m_effectHandle != EffectManager::Instance().GetEffNull())
 			{
-				EffectManager::Instance().StopEffect(m_effectHandle);
+				//EffectManager::Instance().StopEffect(m_effectHandle);
+				EffectManager::Instance().SetEffStopAndNull(m_effectHandle);
 				m_isStanEffectDraw = false;
 			}
 		}
 	}
 
-	void EnemyAlpaca::DebugString()
+	void EnemyAlpaca::CheckWall()
 	{
-		GameManager::Instance().AddDebugStr(L"StunTimer", GetStunTime());
-		//GameManager::AddDebugLog(L"", m_Num);
-	}
-
-
-	void EnemyAlpaca::OnCollisionEnter(shared_ptr<GameObject>& Other)
-	{
-		// 共通の当たり判定・フラグ更新を走らせる
-		OnCollisionExecute(Other);
-
-		auto bubble = dynamic_pointer_cast<Bubble>(Other);
-		if (bubble)
-		{
-			if (bubble->GetBubblePowerUp())
-			{
-				if (!m_isStanEffectDraw)
-				{
-					SoundManager::Instance().PlaySE(L"Stan_SE");
-					m_draw->ChangeCurrentAnimation(L"GameOver");
-					auto pos = GetComponent<Transform>()->GetPosition();
-					m_effectHandle = EffectManager::Instance().PlayEffect(L"Stan", Vec3(pos.x, pos.y + 2.0f, pos.z));
-					EffectManager::Instance().SetScale(m_effectHandle, Vec3(0.4f));
-					m_isStanEffectDraw = true;
-				}
-				SetIsContactOfBubbleetStun(true);
-			}
-		}
-	}
-
-	void EnemyAlpaca::OnCollisionExecute(shared_ptr<GameObject>& Other)
-	{
-		if (!Other->FindTag(L"Wall"))
+		if (!m_eStateMachine || m_eStateMachine->GetCurrentState() == AngryState::Instance())
 		{
 			return;
 		}
-
-		SetCanGoForward(true);
-		SetCanGoLeft(true);
-		SetCanGoRight(true);
-
 		// 引数の情報を取得する
-		auto transComp = GetThis<EnemyAlpaca>()->GetComponent<Transform>();
-		auto transPos = transComp->GetPosition();
+		auto transPos = m_transform->GetPosition();
 
 		float startReyPos_Y = 0.3f;
 		Vec3 startReyPos = Vec3(transPos.x, transPos.y + startReyPos_Y, transPos.z);
@@ -136,43 +99,34 @@ namespace basecross
 		Vec3 startLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, startRange);  // 左
 
 		// レイ（エンド）
-		Vec3 endFSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 0, m_rayRange);       // 正面
-		Vec3 endRSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 90.0f, m_rayRange);   // 右
-		Vec3 endLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, m_rayRange);  // 左
+		Vec3 endFSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 0.0f, GetRayRange());       // 正面
+		Vec3 endRSp = CalculateEndPointRayAngle(startReyPos, m_rotY, 90.0f, GetRayRange());   // 右
+		Vec3 endLSp = CalculateEndPointRayAngle(startReyPos, m_rotY, -90.0f, GetRayRange());  // 左
 
-		// 全てのゲームオブジェクトを探す
-		for (auto& obj : GetStage()->GetGameObjectVec())
-		{
-			if (!obj->FindTag(L"Wall"))
-			{
-				continue;
-			}
-
-			auto objDrawComp = obj->GetComponent<PNTStaticDraw>(false);
-
-			// 正面
-			if (IsWallHit(objDrawComp, startFSp, endFSp, transPos))
-			{
-				SetCanGoForward(false);
-			}
-
-			// 左
-			if (IsWallHit(objDrawComp, startLSp, endLSp, transPos))
-			{
-				SetCanGoLeft(false);
-			}
-
-			// 右
-			if (IsWallHit(objDrawComp, startRSp, endRSp, transPos))
-			{
-				SetCanGoRight(false);
-			}
-
-		}
+		SetCanGoForward(!IsWallSearch(GetRayRange(), startFSp, endFSp));
+		SetCanGoRight(!IsWallSearch(GetRayRange(), startRSp, endRSp));
+		SetCanGoLeft(!IsWallSearch(GetRayRange(), startLSp, endLSp));
 	}
 
-	void EnemyAlpaca::OnCollisionExit(shared_ptr<GameObject>& Other)
+	void EnemyAlpaca::OnCollisionEnter(shared_ptr<GameObject>& Other)
 	{
+		auto bubble = dynamic_pointer_cast<Bubble>(Other);
+		if (bubble)
+		{
+			if (bubble->GetBubblePowerUp())
+			{
+				if (!m_isStanEffectDraw)
+				{
+					SoundManager::Instance().PlaySE(L"Stan_SE");
+					m_draw->ChangeCurrentAnimation(L"GameOver");
+					auto pos = m_transform->GetPosition();
+					m_effectHandle = EffectManager::Instance().PlayEffect(L"Stan", Vec3(pos.x, pos.y + 2.0f, pos.z));
+					EffectManager::Instance().SetScale(m_effectHandle, Vec3(0.4f));
+					m_isStanEffectDraw = true;
+				}
+				SetIsContactOfBubbleetStun(true);
+			}
+		}
 	}
 }
 //end basecross

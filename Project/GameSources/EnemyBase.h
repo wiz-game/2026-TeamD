@@ -13,7 +13,6 @@ namespace basecross
 	class EnemyBase : public GameObject
 	{
 	private:
-		std::shared_ptr<Transform> m_transform;
 		// 代入するためのメンバ変数
 		// 徘徊時間
 		float m_InitialWanderingTime;
@@ -50,6 +49,8 @@ namespace basecross
 
 		float m_loseSightRange;
 
+		// レイの範囲
+		float m_rayRange;
 	protected:
 		bool m_Detection;
 
@@ -68,7 +69,6 @@ namespace basecross
 		float m_targetRotY;
 
 		// レイの大きさ
-		float m_rayRange;
 		float m_rayDistanceRange;
 
 		// 壁を回避中かどうか
@@ -98,8 +98,10 @@ namespace basecross
 
 		// ヘルパー関数
 		// angleは度数法で書いてください
-		Vec3 CalculateEndPointRayAngle(const Vec3& startPos,const float& forwardAngle,const float& angle,float rayRange);
-		const bool IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, const Vec3& basePos);
+		Vec3 CalculateEndPointRayAngle(const Vec3& startPos, const float& forwardAngle, const float& angle, float rayRange);
+		const bool IsWallHit(const shared_ptr<PNTStaticDraw>& staticDraw, const Vec3& startPos, const Vec3& endPos, float maxRange);
+		const bool IsWallSearch(const float& maxRange, const Vec3& startPos, const Vec3& endPos);
+		void UpdateWallDetection(const Vec3& startPos, float forwardAngle);
 
 		void Stun();
 
@@ -109,12 +111,17 @@ namespace basecross
 			return m_Detection;
 		}
 
+		float GetSpeed() const
+		{
+			return m_Speed;
+		}
+
 		float GetStunTime() const
 		{
 			return m_StunTime;
 		}
 
-		float GetContatofBubble() const
+		bool GetContatofBubble() const
 		{
 			return m_isContactofBubble;
 		}
@@ -149,13 +156,18 @@ namespace basecross
 			return m_loseSightRange;
 		}
 
-		void ChangeEnemyState(const shared_ptr<ObjState<EnemyBase>>& newStateName) 
+		void ChangeEnemyState(const shared_ptr<ObjState<EnemyBase>>& newStateName)
 		{
 			if (m_eStateMachine == nullptr || newStateName == nullptr)
 			{
 				return;
 			}
 			m_eStateMachine->ChangeState(newStateName);
+		}
+
+		float GetRayRange() const
+		{
+			return m_rayRange;
 		}
 	};
 }
