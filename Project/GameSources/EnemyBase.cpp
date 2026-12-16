@@ -444,8 +444,12 @@ namespace basecross
                 continue;
             }
             auto wallPos = wallTrans->GetPosition();
-            const float WALL_MARGIN = 10.0f;
-            float limitRange = maxRange + WALL_MARGIN;
+            auto wallSca = wallTrans->GetScale();
+            const float WALL_HALF_RADIUS = 0.5f;
+            auto wallRadius = wallSca * WALL_HALF_RADIUS;
+
+            const float WALL_MARGIN = 1.5f;
+            float limitRange = maxRange + wallRadius.length() +WALL_MARGIN;
             if ((wallPos - startPos).lengthSqr() > limitRange * limitRange)
             {
                 continue;
