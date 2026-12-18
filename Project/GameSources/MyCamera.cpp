@@ -104,39 +104,6 @@ namespace basecross
 		Vec3 originEye = eye;
 		float minT = 1.0f;
 
-		for (auto& obj : stage->GetGameObjectVec())
-		{
-			if (obj == player)
-			{
-				continue;
-			}
-
-			auto drawComp = obj->GetComponent<PNTStaticDraw>(false);
-			if (drawComp)
-			{
-				Vec3 hitPoint;
-				TRIANGLE tri;
-				size_t index;
-
-				// 注視点(at)から本来のカメラ位置(eye)までの線分と、オブジェクトのメッシュとの衝突判定
-				if (drawComp->HitTestStaticMeshSegmentTrianglesToAffine(at, originEye, hitPoint, tri, index))
-				{
-					if (obj->FindTag(L"Ground"))
-					{
-						// 衝突点までの距離の割合を計算
-						float dist = bsm::length(hitPoint - at);
-						float tDist = bsm::length(originEye - at);
-						float t = dist / tDist;
-
-						if (t < minT)
-						{
-							minT = t;
-						}
-					}
-				}
-			}
-		}
-
 		// 衝突があった場合、カメラの衝突点の手前に移動
 		if (minT < 1.0f)
 		{
